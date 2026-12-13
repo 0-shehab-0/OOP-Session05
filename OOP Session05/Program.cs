@@ -83,3 +83,484 @@
 
 
 #endregion
+
+#region Quistion 6
+
+
+
+
+public class DeliveryAddress
+{
+    public string City { get; set; }
+    public string Street { get; set; }
+    public int BuildingNumber { get; set; }
+
+    public DeliveryAddress(string city, string street, int buildingNumber)
+    {
+        City = city;
+        Street = street;
+        BuildingNumber = buildingNumber;
+    }
+
+    public string GetFullAddress()
+    {
+        return $"{BuildingNumber}, {Street}, {City}";
+    }
+}
+
+
+
+public interface ITrackable
+{
+    string GetTrackingStatus();
+}
+
+public interface IInsurable
+{
+    decimal CalculateInsurance();
+}
+
+
+public abstract partial class Shipment : ITrackable, IInsurable
+{
+    private string trackingCode;
+    private string description;
+    private decimal weight;
+    private decimal deliveryFee;
+    private DeliveryAddress destination;
+
+   
+    public static int TotalShipmentsCreated;
+
+    
+    static Shipment()
+    {
+        TotalShipmentsCreated = 0;
+        Console.WriteLine("Shipment System Initialized");
+    }
+
+    
+
+    public string TrackingCode
+    {
+        get { return trackingCode; }
+    }
+
+    public string Description
+    {
+        get { return description; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                description = value;
+        }
+    }
+
+    public decimal Weight
+    {
+        get { return weight; }
+        set
+        {
+            if (value > 0)
+                weight = value;
+        }
+    }
+
+    public decimal DeliveryFee
+    {
+        get { return deliveryFee; }
+        private set
+        {
+            if (value > 0)
+                deliveryFee = value;
+        }
+    }
+
+    public DeliveryAddress Destination
+    {
+        get { return destination; }
+        set
+        {
+            if (value != null)
+                destination = value;
+        }
+    }
+
+    
+
+    public abstract decimal EstimatedCost { get; }
+
+  
+
+    public Shipment(
+        string code,
+        string description,
+        decimal weight,
+        decimal fee,
+        DeliveryAddress destination)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Invalid Tracking Code");
+
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Invalid Description");
+
+        if (weight <= 0)
+            throw new ArgumentException("Invalid Weight");
+
+        if (fee <= 0)
+            throw new ArgumentException("Invalid Delivery Fee");
+
+        if (destination == null)
+            throw new ArgumentException("Invalid Address");
+
+        trackingCode = code;
+        this.description = description;
+        this.weight = weight;
+        deliveryFee = fee;
+        this.destination = destination;
+
+        TotalShipmentsCreated++;
+    }
+
+    
+
+    public void UpdateDeliveryFee(decimal newFee)
+    {
+        if (newFee > 0)
+            DeliveryFee = newFee;
+    }
+
+    
+
+    public void UpdateWeight(decimal newWeight)
+    {
+        if (newWeight > 0)
+            Weight = newWeight;
+    }
+
+    public void UpdateWeight(decimal newWeight, decimal extraPackingWeight)
+    {
+        if (newWeight > 0 && extraPackingWeight >= 0)
+            Weight = newWeight + extraPackingWeight;
+    }
+
+   
+
+    public Shipment CopyShipment()
+    {
+        return DeepCopy();
+    }
+
+    
+
+    public Shipment ShallowCopy()
+    {
+        Shipment copy = (Shipment)this.MemberwiseClone();
+
+        TotalShipmentsCreated++;
+
+        return copy;
+    }
+
+    
+
+    public Shipment DeepCopy()
+    {
+        Shipment copy = (Shipment)this.MemberwiseClone();
+
+        copy.destination = new DeliveryAddress(
+            destination.City,
+            destination.Street,
+            destination.BuildingNumber
+        );
+
+        TotalShipmentsCreated++;
+
+        return copy;
+    }
+
+   
+
+    public static int GetTotalShipmentsCreated()
+    {
+        return TotalShipmentsCreated;
+    }
+
+    
+
+    public abstract decimal CalculateInsurance();
+
+   
+
+    protected void PrintBasicInfo()
+    {
+        Console.WriteLine($"Tracking Code: {TrackingCode}");
+        Console.WriteLine($"Description: {Description}");
+        Console.WriteLine($"Weight: {Weight} KG");
+        Console.WriteLine($"Delivery Fee: {DeliveryFee}");
+        Console.WriteLine($"Address: {Destination.GetFullAddress()}");
+        Console.WriteLine($"Estimated Cost: {EstimatedCost}");
+        Console.WriteLine($"Tracking Status: {GetTrackingStatus()}");
+    }
+
+    public abstract void PrintShipment();
+
+    
+
+    partial void OnTrackingStatusChanged(string newStatus);
+}
+
+
+public abstract partial class Shipment
+{
+    private string trackingStatus = "Pending";
+
+    public string GetTrackingStatus()
+    {
+        return trackingStatus;
+    }
+
+    public void UpdateTrackingStatus(string newStatus)
+    {
+        if (string.IsNullOrWhiteSpace(newStatus))
+            return;
+
+        if (trackingStatus != newStatus)
+        {
+            trackingStatus = newStatus;
+
+            OnTrackingStatusChanged(newStatus);
+        }
+    }
+
+  
+
+    partial void OnTrackingStatusChanged(string newStatus)
+    {
+        Console.WriteLine(
+            $"Tracking status changed to: {newStatus}"
+        );
+    }
+}
+
+
+public class StandardShipment : Shipment
+{
+    public StandardShipment(
+        string code,
+        string description,
+        decimal weight,
+        decimal fee,
+        DeliveryAddress address)
+        : base(code, description, weight, fee, address)
+    {
+    }
+
+    public override decimal EstimatedCost
+    {
+        get
+        {
+            return DeliveryFee + (Weight * 5);
+        }
+    }
+
+    public override decimal CalculateInsurance()
+    {
+        return EstimatedCost * 0.05m;
+    }
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("\n--- Standard Shipment ---");
+        PrintBasicInfo();
+    }
+}
+
+
+
+public class ExpressShipment : Shipment
+{
+    private decimal extraFee;
+
+    public decimal ExtraFee
+    {
+        get { return extraFee; }
+        set
+        {
+            if (value >= 0)
+                extraFee = value;
+        }
+    }
+
+    public ExpressShipment(
+        string code,
+        string description,
+        decimal weight,
+        decimal fee,
+        DeliveryAddress address,
+        decimal extraFee)
+        : base(code, description, weight, fee, address)
+    {
+        if (extraFee < 0)
+            throw new ArgumentException("Invalid Extra Fee");
+
+        this.extraFee = extraFee;
+    }
+
+    public override decimal EstimatedCost
+    {
+        get
+        {
+            return DeliveryFee + (Weight * 5) + ExtraFee;
+        }
+    }
+
+    public override decimal CalculateInsurance()
+    {
+        return EstimatedCost * 0.08m;
+    }
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("\n--- Express Shipment ---");
+        PrintBasicInfo();
+        Console.WriteLine($"Extra Fee: {ExtraFee}");
+    }
+}
+
+
+
+public class InternationalShipment : Shipment
+{
+    private string destinationCountry;
+    private decimal customsFee;
+
+    public string DestinationCountry
+    {
+        get { return destinationCountry; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                destinationCountry = value;
+        }
+    }
+
+    public decimal CustomsFee
+    {
+        get { return customsFee; }
+        set
+        {
+            if (value >= 0)
+                customsFee = value;
+        }
+    }
+
+    public InternationalShipment(
+        string code,
+        string description,
+        decimal weight,
+        decimal fee,
+        DeliveryAddress address,
+        string country,
+        decimal customsFee)
+        : base(code, description, weight, fee, address)
+    {
+        if (string.IsNullOrWhiteSpace(country))
+            throw new ArgumentException("Invalid Country");
+
+        if (customsFee < 0)
+            throw new ArgumentException("Invalid Customs Fee");
+
+        destinationCountry = country;
+        this.customsFee = customsFee;
+    }
+
+    public override decimal EstimatedCost
+    {
+        get
+        {
+            return DeliveryFee + (Weight * 5) + CustomsFee;
+        }
+    }
+
+    public override decimal CalculateInsurance()
+    {
+        return EstimatedCost * 0.12m;
+    }
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("\n--- International Shipment ---");
+        PrintBasicInfo();
+        Console.WriteLine($"Country: {DestinationCountry}");
+        Console.WriteLine($"Customs Fee: {CustomsFee}");
+    }
+}
+
+
+
+public static class DeliveryUtilities
+{
+    public static void PrintSeparator()
+    {
+        Console.WriteLine("==========================================");
+    }
+
+    public static void PrintSystemTitle()
+    {
+        PrintSeparator();
+        Console.WriteLine("          DELIVERY CENTER");
+        PrintSeparator();
+    }
+}
+
+
+public static class ShipmentExtensions
+{
+    public static string GetSummary(this Shipment shipment)
+    {
+        return $"{shipment.TrackingCode} | " +
+               $"{shipment.GetType().Name.Replace("Shipment", "")} | " +
+               $"{shipment.Weight} KG | " +
+               $"{shipment.GetTrackingStatus()}";
+    }
+
+    public static bool IsDelivered(this Shipment shipment)
+    {
+        return shipment.GetTrackingStatus() == "Delivered";
+    }
+}
+
+
+public class DeliveryCenter
+{
+    private List<Shipment> shipments = new List<Shipment>();
+
+    public void AddShipment(Shipment shipment)
+    {
+        if (shipment != null)
+            shipments.Add(shipment);
+    }
+
+    public void PrintAllShipments()
+    {
+        foreach (Shipment shipment in shipments)
+        {
+            shipment.PrintShipment();
+        }
+    }
+
+    public void PrintTrackingStatuses()
+    {
+        foreach (Shipment shipment in shipments)
+        {
+            Console.WriteLine(shipment.GetTrackingStatus());
+        }
+    }
+}
+
+
+
+
+#endregion
