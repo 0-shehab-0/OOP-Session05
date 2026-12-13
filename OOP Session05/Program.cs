@@ -44,3 +44,20 @@
 //d) هو Class يحتوي على Static Members فقط، ومينفعش نعمل منه Object.
 
 #endregion
+
+#region Quistion 4
+//Q4  Extension Methods 
+//a) What is an Extension Method? 
+//b) What keyword must be used in the first parameter of an extension method? 
+//c) Where must an extension method be declared? 
+//d) Can an extension method access private members of the class it extends ?
+
+//a) هي Method بتسمحلك تضيف وظائف جديدة لـ Class موجود بالفعل من غير ما تعدّل الكود الأصلي بتاعه.
+
+//b) لازم نستخدم كلمة this في أول Parameter عشان نحدد الـ Type اللي عايزين نضيف له الـ Method.
+
+//C) لازم تكون موجودة داخل Static Class، والـ Method نفسها لازم تكون Static.
+
+//d) لا، مينفعش توصل مباشرة للـ Private Members، لكن تقدر تتعامل مع الـ Public Members.
+
+#endregion
