@@ -9,3 +9,20 @@
 //c) Object بيعمل نسخة مستقلة تمامًا، والتغيير في واحدة مش بيأثر على التانية
 //نسخ  Reference المتغيرين بيشاوروا على نفس الـ Object، وأي تغيير من خلال واحد بيظهر في التاني
 #endregion
+
+#region Quistion 2
+//Q2  Shallow Copy vs Deep Copy 
+//a) What is a Shallow Copy? 
+//b) What is a Deep Copy? 
+//c) What happens to reference-type members when a Shallow Copy is created? 
+//d) What happens to reference-type members when a Deep Copy is created? 
+//e) Give one situation where Deep Copy would be safer than Shallow Copy.
+
+//a) بيعمل Object جديد، لكن ال Reference Members بتفضل بتشاور على نفس الـ Objects القديمة.
+//b) بيعمل Object جديد، وكمان بيعمل نسخ مستقلة من ال Objects الموجودة جواه
+//c) ال Reference Members بتشاور على نفس المكان في الذاكرة
+//d) كل Object بيكون عنده نسخة مستقلة من الـ Reference Members.
+//e) لما ننسخ بيانات عميل فيها قائمة طلبات (Orders)، الـ Deep Copy أفضل عشان أي تعديل على الطلبات في النسخة الجديدة ما يأثرش على بيانات العميل الأصلي.
+
+
+#endregion
