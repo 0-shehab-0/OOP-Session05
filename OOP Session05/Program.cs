@@ -26,3 +26,21 @@
 
 
 #endregion
+
+#region Quistion 3
+//Q3  Static Members 
+//a) What is a static field, and how is it different from an instance field? 
+//b) What is a static method? Can a static method directly access instance members? 
+//c) What is a static constructor, and when is it executed? 
+//d) What is a static class? Can you create an object from a static class?
+
+//a) Static Field: متغير مشترك بين كل الـ Objects
+//Instance Field: كل Object بيكون عنده نسخة خاصة منه
+
+//b) ال Static Method بتخص الـ Class نفسه، ومينفعش توصل مباشرة للـ Instance Members من غير Object.
+
+//c)  هو Constructor بيستخدم لتهيئة الـ Static Members، وبيتنفذ تلقائيًا مرة واحدة فقط قبل أول استخدام للـ Class.
+
+//d) هو Class يحتوي على Static Members فقط، ومينفعش نعمل منه Object.
+
+#endregion
