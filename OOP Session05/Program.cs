@@ -61,3 +61,25 @@
 //d) لا، مينفعش توصل مباشرة للـ Private Members، لكن تقدر تتعامل مع الـ Public Members.
 
 #endregion
+
+#region Quistion 5
+//Q5  Partial Classes and Partial Methods 
+//a) What is a Partial Class? 
+//b) Why would a developer split one class into multiple files? 
+//c) What is a Partial Method? 
+//d) What happens if a declared partial method has no implementation?
+
+//a) هو Class تقدر تقسّمه على أكتر من ملف، وفي وقت الـ Compilation الأجزاء كلها بتتجمع وتصبح Class واحد.
+
+
+//b)  عشان ينظم الكود، ويسهّل قراءته وتعديله، خصوصًا لو ال Class كبير.
+
+
+//c) هي Method بنعمل لها Declaration في جزء من الـ Partial Class، ونعمل Implementation في جزء تاني.
+
+
+//d) لو الـ Partial Method مفيش لها Implementation، بيتم حذف تعريفها وأي استدعاء ليها أثناء الـ Compilation، في حالة الـ Partial Methods التقليدية الاختيارية.
+
+
+
+#endregion
